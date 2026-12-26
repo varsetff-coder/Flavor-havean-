@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public restaurant theme, contact info, and bKash/Nagad delivery payment settings.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "offerBadge": { "type": "string", "maxLength": 180 },
+        "deliveryLabel": { "type": "string", "maxLength": 80 },
+        "deliveryEta": { "type": "string", "maxLength": 40 },
+        "bkashNumber": { "type": "string", "maxLength": 20 },
+        "nagadNumber": { "type": "string", "maxLength": 20 },
+        "whatsappNumber": { "type": "string", "maxLength": 25 },
+        "deliveryCharge": { "type": "number" },
+        "paymentNote": { "type": "string", "maxLength": 300 },
+        "orderRulesText": { "type": "string", "maxLength": 1500 },
+        "footerAddress": { "type": "string", "maxLength": 160 },
+        "footerHours": { "type": "string", "maxLength": 80 },
+        "footerPhone": { "type": "string", "maxLength": 30 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "bkashNumber", "nagadNumber", "deliveryCharge"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Hero promotional banner slide (maximum 15 banners).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kicker": { "type": "string", "maxLength": 60 },
+        "headlineLines": { "type": "array" },
+        "subLines": { "type": "array" },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "targetCategory": { "type": "string", "maxLength": 64 },
+        "image": { "type": "string", "maxLength": 250000 },
+        "bgColor": { "type": "string", "maxLength": 20 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "buttonBgColor": { "type": "string", "maxLength": 20 },
+        "buttonTextColor": { "type": "string", "maxLength": 20 },
+        "textColor": { "type": "string", "maxLength": 20 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kicker", "headlineLines", "ctaLabel", "targetCategory", "bgColor"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Dynamic food category managed by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 60 },
+        "iconKey": { "type": "string", "maxLength": 24 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "label", "iconKey"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Restaurant dish item priced in BDT Taka.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 80 },
+        "price": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "image": { "type": "string", "maxLength": 250000 },
+        "imagePosition": { "type": "string", "maxLength": 40 },
+        "imageZoom": { "type": "number" },
+        "illustrationKey": { "type": "string", "maxLength": 24 },
+        "popular": { "type": "boolean" },
+        "isSpicy": { "type": "boolean" },
+        "prepTime": { "type": "string", "maxLength": 40 },
+        "calories": { "type": "string", "maxLength": 40 },
+        "rating": { "type": "number" },
+        "portions": { "type": "array" },
+        "addons": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "price", "description"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer food order with two-step Admin approval and bKash/Nagad delivery charge verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "customerPhone": { "type": "string", "maxLength": 25 },
+        "customerEmail": { "type": "string", "maxLength": 120 },
+        "orderType": { "type": "string", "enum": ["Delivery", "Pickup", "Dine-In"] },
+        "addressText": { "type": "string", "maxLength": 400 },
+        "addressDetails": { "type": "object" },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "deliveryCharge": { "type": "number" },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending Admin Approval",
+            "Accepted - Payment Required",
+            "Rejected by Admin",
+            "Payment Verification Pending",
+            "Payment Rejected",
+            "Confirmed",
+            "Preparing",
+            "Ready for Delivery",
+            "Out for Delivery",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Unpaid", "Verification Pending", "Verified", "Rejected"]
+        },
+        "paymentMethod": { "type": "string", "enum": ["", "bKash", "Nagad", "Cash", "Card"] },
+        "paymentSenderNumber": { "type": "string", "maxLength": 25 },
+        "paymentTxnId": { "type": "string", "maxLength": 64 },
+        "paymentAmount": { "type": "number" },
+        "paymentSubmittedAt": { "type": "string", "maxLength": 40 },
+        "paymentRejectReason": { "type": "string", "maxLength": 200 },
+        "adminRejectReason": { "type": "string", "maxLength": 200 },
+        "lastNotification": { "type": "string", "maxLength": 240 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "customerUid",
+        "customerName",
+        "customerPhone",
+        "orderType",
+        "addressText",
+        "items",
+        "subtotal",
+        "discount",
+        "deliveryCharge",
+        "total",
+        "status",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time order and payment status notification for customer or admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 300 },
+        "kind": { "type": "string", "enum": ["order", "payment", "status", "message"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "orderId", "title", "message", "kind", "read", "createdAt"]
+    },
+    "OrderMessage": {
+      "title": "OrderMessage",
+      "description": "Permanent order-scoped chat message between customer and Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "senderRole": { "type": "string", "enum": ["customer", "admin"] },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "maxLength": 600 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "customerUid", "senderRole", "senderName", "text", "dateLabel", "read", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Admin-only restaurant expense record for daily accounting (hisab).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Ingredients", "Staff", "Utilities", "Packaging", "Delivery", "Other"] },
+        "amount": { "type": "number" },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "archived": { "type": "boolean" },
+        "archivedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "amount", "dateLabel", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable financial audit log entry (never updated or deleted).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 60 },
+        "entityType": { "type": "string", "enum": ["order", "payment", "expense", "config", "auth"] },
+        "entityId": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "dateLabel": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "action", "entityType", "entityId", "summary", "actorUid", "dateLabel", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin UID registry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Single public storeConfig doc holding theme, contact info, and bKash/Nagad delivery payment settings."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Homepage hero banner slides (up to 15)."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Dynamic food categories managed by admin."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Full Flavor Heaven food menu priced in BDT."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with admin approval and bKash/Nagad delivery payment verification workflow."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Real-time notifications scoped strictly to recipientUid or admin."
+    },
+    "/orderMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/OrderMessage" },
+      "description": "Permanent chat messages between customer and Admin scoped to each order."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Admin-only restaurant expense ledger for net profit calculations."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role documents."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only financial and operational audit history."
+    },
+    "/adminAuth/status": {
+      "schema": { "type": "object" },
+      "description": "Non-PII flag indicating whether the single phone/password admin account has been claimed."
+    },
+    "/adminAuth/owner": {
+      "schema": { "type": "object" },
+      "description": "Immutable owner lock binding the claimed phone/password admin UID."
+    }
+  }
+}

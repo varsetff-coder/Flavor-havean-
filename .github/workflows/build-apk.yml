@@ -1,0 +1,93 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'android-apk/**'
+      - 'public/pwa-512x512.png'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Copy Flavor Heaven app icon
+        run: |
+          mkdir -p android-apk/app/src/main/res/drawable
+          if [ -f public/pwa-512x512.png ]; then
+            cp public/pwa-512x512.png android-apk/app/src/main/res/drawable/ic_launcher_fg.png
+          elif [ -f public/pwa-192x192.png ]; then
+            cp public/pwa-192x192.png android-apk/app/src/main/res/drawable/ic_launcher_fg.png
+          fi
+
+      - name: Prepare Release Keystore
+        working-directory: android-apk
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > app/release.keystore
+            echo "ANDROID_KEYSTORE_PASSWORD=$SECRET_STORE_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$SECRET_KEY_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=${SECRET_KEY_ALIAS:-flavorheaven}" >> "$GITHUB_ENV"
+          else
+            # Generate an ephemeral signing password in CI (never hardcoded in repo)
+            EPHEMERAL_PASS="$(openssl rand -base64 24 | tr -d '\n/+=')"
+            echo "ANDROID_KEYSTORE_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$EPHEMERAL_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=flavorheaven" >> "$GITHUB_ENV"
+            keytool -genkeypair -v \
+              -keystore app/release.keystore \
+              -alias flavorheaven \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$EPHEMERAL_PASS" \
+              -keypass "$EPHEMERAL_PASS" \
+              -dname "CN=Flavor Heaven, O=Flavor Heaven, C=BD"
+          fi
+
+      - name: Build Signed APK
+        working-directory: android-apk
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../FlavorHeaven.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlavorHeaven-APK
+          path: FlavorHeaven.apk
+
+      - name: Publish Latest 1-Click Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Flavor Heaven Android App (Latest APK)
+          body: |
+            Download `FlavorHeaven.apk` with 1 click below and install it on your Android phone.
+            All menu, order, and design updates published to https://flavor-heaven.ai.studio appear automatically inside the app!
+          files: FlavorHeaven.apk
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

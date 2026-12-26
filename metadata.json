@@ -1,0 +1,6 @@
+{
+  "name": "Flavor Heaven",
+  "description": "Flavor Heaven — Hundred of flavours in one place. Order fresh flame-grilled burgers, aromatic biryani, wok specials, crispy fries, and chilled shakes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
